@@ -65,7 +65,9 @@ the marking with linker flags would claim a protection the runtime lacks.
   converts the arguments to the kernel's parameter types like a chevron launch.
 - **Quality checks.** clang-format, the copyright-header check, the
   forbidden-types check and the Python-in-kernel check cover `.cu` and `.cuh`
-  files. cppcheck checks the host code in `.h` and `.cpp` files.
+  files. cppcheck checks `.h` and `.cpp` files in its directory scan; `.cu`
+  and `.cuh` files are passed to it explicitly in a second run, with
+  `__global__`, `__device__` and `__host__` defined away.
 - **Integer types.** As in the CPU kernel, indices, sizes, MPI ranks and
   thread IDs are `size_t` (the same type as `std::size_t`). CUDA's own APIs keep
   their types, for example `int` device IDs.
