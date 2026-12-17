@@ -81,6 +81,9 @@
 /* Is HDF5 available? */
 #cmakedefine HAVE_HDF5 1
 
+/* Is the GPU backend built? */
+#cmakedefine HAVE_GPU 1
+
 /* Do Random123 generators work? */
 #cmakedefine HAVE_RANDOM123 1
 

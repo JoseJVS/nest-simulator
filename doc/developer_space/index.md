@@ -26,6 +26,8 @@ If you have ideas on improving these docs or if you find errors, please create a
 
 - \subpage devdoc_gpu_backend_history "GPU backend: NEST GPU history" — How the
   development history of NEST GPU is recorded in NEST, and how to browse it.
+- \subpage devdoc_gpu_backend_build "GPU backend: build" — The `with-gpu` options, the layout
+  of `nestkernel/gpu/` and the rules for GPU code.
 - \subpage devdoc_gpu_backend_validation "GPU backend: validation" — How the GPU backend is
   validated against the CPU backend: spiking statistics and connectivity (Single Angle Similarity).
 

@@ -63,6 +63,11 @@ option( with-hdf5 "Build with HDF5 [default=OFF]." OFF )
 option( with-ltdl "Build with ltdl for dynamic loading of user modules [default=ON]." ON )
 option( with-gsl "Build with the GSL library [default=ON]." ON )
 
+# GPU backend
+# To pin a specific CUDA toolkit, set -DCUDAToolkit_ROOT=/path/to/cuda.
+option( with-gpu "Build with the GPU backend, which needs the CUDA toolkit [default=OFF]." OFF )
+set( with-gpu-arch 80 CACHE STRING "CUDA architectures of the GPU backend: a list such as '80;90', with optional '-real'/'-virtual' suffixes, or 'native', 'all', 'all-major'. Ignored when CMAKE_CUDA_ARCHITECTURES or CUDAARCHS is given [default=80]." )
+
 # PyNEST options: set -DNESTKERNEL_API_CXX=<path> to skip Cython and use a pre-generated file.
 
 # NEST properties
@@ -157,6 +162,13 @@ nest_process_with_music()
 nest_process_with_sionlib()
 nest_process_with_boost()
 nest_process_with_hdf5()
+nest_process_with_gpu()
+if ( HAVE_GPU )
+  # enable_language() must be called at file scope of the top directory.
+  enable_language( CUDA )
+  # 12.0: the first CUDA toolkit whose nvcc compiles C++20 (CMAKE_CUDA_STANDARD).
+  find_package( CUDAToolkit 12.0 REQUIRED )
+endif ()
 nest_process_with_target_bits_split()
 nest_process_userdoc()
 nest_process_devdoc()

@@ -32,6 +32,11 @@
 #include <mach/mach.h>
 #endif
 
+#ifdef HAVE_GPU
+// Includes from nestkernel/gpu:
+#include "gpu/core/device_info.h"
+#endif
+
 
 namespace nest
 {
@@ -116,6 +121,13 @@ KernelManager::get_build_info_()
   build_info[ "have_hdf5" ] = true;
 #else
   build_info[ "have_hdf5" ] = false;
+#endif
+
+#ifdef HAVE_GPU
+  build_info[ "have_gpu" ] = true;
+  build_info[ "gpu_runtime_version" ] = static_cast< long >( gpu::runtime_version() );
+#else
+  build_info[ "have_gpu" ] = false;
 #endif
 
 #ifdef NDEBUG

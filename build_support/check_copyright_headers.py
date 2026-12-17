@@ -85,7 +85,7 @@ exclude_files = [
     "get-pip.py",
 ]
 
-templates = {("cc", "cpp", "h", "sli"): "cpp", ("py", "pyx", "pxd"): "py", ("music",): "music"}
+templates = {("cc", "cpp", "cu", "cuh", "h", "sli"): "cpp", ("py", "pyx", "pxd"): "py", ("music",): "music"}
 
 template_contents = {}
 

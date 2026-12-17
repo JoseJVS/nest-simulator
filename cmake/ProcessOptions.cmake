@@ -533,6 +533,55 @@ function( NEST_PROCESS_WITH_HDF5 )
 endfunction()
 
 ################################################################################
+# GPU backend
+################################################################################
+
+# Checks the GPU options and prepares the CUDA language. CUDA itself is enabled,
+# and the CUDA toolkit found, in the top-level CMakeLists.txt, because
+# enable_language() must be called at file scope of the top directory.
+#
+# Sets HAVE_GPU, and for GPU builds CMAKE_CUDA_ARCHITECTURES (from with-gpu-arch,
+# unless CMAKE_CUDA_ARCHITECTURES or CUDAARCHS is given) and the CUDA standard,
+# which is C++20.
+function( NEST_PROCESS_WITH_GPU )
+  set( HAVE_GPU OFF PARENT_SCOPE )
+  # Claim CUDAToolkit_ROOT also when the GPU backend is off, so that the unknown-option
+  # check accepts it (see nest_find_package_restrict_if_pinned).
+  set( CUDAToolkit_ROOT "" CACHE PATH
+    "Restrict the CUDA toolkit search to this installation root (empty = search system)." )
+  if ( NOT with-gpu )
+    return()
+  endif ()
+
+  # 3.24: CUDA architectures 'native', 'all' and 'all-major'.
+  if ( CMAKE_VERSION VERSION_LESS 3.24 )
+    message( FATAL_ERROR "-Dwith-gpu=ON requires CMake 3.24 or newer (found ${CMAKE_VERSION})." )
+  endif ()
+  if ( NOT with-gpu-arch MATCHES
+       "^(native|all|all-major|[0-9]+[af]?(-real|-virtual)?(;[0-9]+[af]?(-real|-virtual)?)*)$" )
+    message( FATAL_ERROR "with-gpu-arch='${with-gpu-arch}' is not a list of CUDA architectures "
+                         "(e.g. '80', '80;90-real') or 'native', 'all', 'all-major'." )
+  endif ()
+
+  # A pinned toolkit provides the CUDA compiler, unless one is given explicitly.
+  if ( NOT "${CUDAToolkit_ROOT}" STREQUAL "" AND NOT DEFINED CMAKE_CUDA_COMPILER
+       AND NOT DEFINED ENV{CUDACXX} )
+    set( CMAKE_CUDA_COMPILER "${CUDAToolkit_ROOT}/bin/nvcc" CACHE FILEPATH "CUDA compiler" )
+  endif ()
+  # nvcc compiles host code with the compiler that builds the rest of NEST.
+  if ( NOT DEFINED CMAKE_CUDA_HOST_COMPILER AND NOT DEFINED ENV{CUDAHOSTCXX} )
+    set( CMAKE_CUDA_HOST_COMPILER "${CMAKE_CXX_COMPILER}" CACHE FILEPATH "Host compiler of the CUDA compiler" )
+  endif ()
+  if ( NOT DEFINED CACHE{CMAKE_CUDA_ARCHITECTURES} AND NOT DEFINED ENV{CUDAARCHS} )
+    set( CMAKE_CUDA_ARCHITECTURES "${with-gpu-arch}" PARENT_SCOPE )
+  endif ()
+  # GPU code is C++20 (CUDA toolkit 12.0 or newer).
+  set( CMAKE_CUDA_STANDARD 20 PARENT_SCOPE )
+  set( CMAKE_CUDA_STANDARD_REQUIRED ON PARENT_SCOPE )
+  set( HAVE_GPU ON PARENT_SCOPE )
+endfunction()
+
+################################################################################
 # NEST-specific properties
 ################################################################################
 

@@ -36,3 +36,7 @@ if ( HAVE_BOOST )
   install( TARGETS run_all_cpptests RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} )
   add_test( NAME cpptests COMMAND ${CMAKE_INSTALL_FULL_BINDIR}/run_all_cpptests )
 endif ()
+
+if ( HAVE_BOOST AND HAVE_GPU )
+  add_subdirectory( gpu )
+endif ()

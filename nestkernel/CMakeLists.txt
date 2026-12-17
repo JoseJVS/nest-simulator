@@ -165,6 +165,11 @@ target_link_libraries( nestkernel
     OpenMP::OpenMP_CXX
 )
 
+if ( HAVE_GPU )
+  add_subdirectory( gpu )
+  target_link_libraries( nestkernel PRIVATE nestgpucore )
+endif ()
+
 target_include_directories( nestkernel PRIVATE
   ${PROJECT_SOURCE_DIR}/thirdparty
   ${PROJECT_SOURCE_DIR}/libnestutil

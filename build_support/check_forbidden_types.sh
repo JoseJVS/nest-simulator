@@ -27,7 +27,7 @@ used_forbidden_types=""
 NEST_SOURCE="${NEST_SOURCE:-.}"
 
 for t in $forbidden_types; do
-    scan_result="$(grep "$t" -rHn -o --include=*.{h,cc,cpp} "$NEST_SOURCE" || true)"
+    scan_result="$(grep "$t" -rHn -o --include=*.{h,cc,cpp,cu,cuh} "$NEST_SOURCE" || true)"
     if [ -n "$scan_result" ]; then
         used_forbidden_types="$used_forbidden_types$'\n'$scan_result"
     fi

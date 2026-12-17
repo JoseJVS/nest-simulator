@@ -30,7 +30,7 @@ jobs:
 
       - name: "Run clang-format..."
         run: |
-          files=$(find . \( -iname "*.h" -o -iname "*.c" -o -iname "*.cc" -o -iname "*.cpp" \) -not -path "./thirdparty/*" -not -path "./cmake/CheckFiles/*")
+          files=$(find . \( -iname "*.h" -o -iname "*.c" -o -iname "*.cc" -o -iname "*.cpp" -o -iname "*.cu" -o -iname "*.cuh" \) -not -path "./thirdparty/*" -not -path "./cmake/CheckFiles/*")
           diff -u <(cat ${files}) <(clang-format ${files})
 
   shellcheck:
@@ -396,6 +396,7 @@ jobs:
         run: |
           ! grep -rn \
               --include='*.h' --include='*.h.in' --include='*.cpp' --include='*.hpp' \
+              --include='*.cu' --include='*.cuh' \
               '#include[[:space:]]*[<"]Python\.h[>"]' \
               nestkernel/ models/ libnestutil/ thirdparty/
 
@@ -749,6 +750,104 @@ jobs:
           path: |
             build/install_manifest.txt
             build/test_report_*/
+
+  build_linux_gpu:
+    # Builds the GPU backend with the oldest supported CUDA toolkit (12.0). There are no GPU
+    # runners, so the GPU code is only compiled here; GPU tests, validation and benchmarks run
+    # on machines with GPUs. The CPU-only checks below need no GPU.
+    if: ${{ !contains(github.event.head_commit.message, 'ci skip') }}
+    runs-on: "ubuntu-22.04"
+    needs: [clang-format, mypy, copyright_headers, unused_names, forbidden_types, pylint, isort, black, flake8, shellcheck, pre-commit-hooks, cppcheck, no-crlf, no-python-in-kernel]
+    env:
+      NEST_VPATH: "build"
+      NEST_RESULT: "result"
+      CUDA_VERSION: "12-0"
+      CUDA_ROOT: "/usr/local/cuda-12.0"
+
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@46b06cea07f9e64621fdf066ba77ac6915163d43 # v2.22.3
+        with:
+          egress-policy: audit
+          disable-telemetry: true
+
+      - name: "Checkout repository content"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: "Set up Python 3.x"
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.10"
+
+      - name: "Install Linux system dependencies"
+        run: |
+          sudo apt-get update
+          sudo apt-get install \
+                           python3-all-dev \
+                           libltdl-dev libgsl0-dev \
+                           openmpi-bin libopenmpi-dev \
+                           libboost-test-dev \
+                           pkg-config
+
+      - name: "Install CUDA toolkit (compiler and runtime only)"
+        run: |
+          wget -q https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb
+          sudo dpkg -i cuda-keyring_1.1-1_all.deb
+          sudo apt-get update
+          sudo apt-get install cuda-nvcc-${CUDA_VERSION} cuda-cudart-dev-${CUDA_VERSION}
+          ${CUDA_ROOT}/bin/nvcc --version
+
+      - name: "Install Python dependencies"
+        run: |
+          python -m pip install --upgrade pip setuptools
+          python -m pip install --force-reinstall --upgrade cython
+          python -m pip install numpy
+
+      - name: "Configure NEST build"
+        run: |
+          mkdir -pv "$NEST_VPATH" "$NEST_RESULT"
+          cd "$NEST_VPATH"
+          cmake \
+              -DCMAKE_INSTALL_PREFIX="$NEST_RESULT" \
+              -DCMAKE_CXX_FLAGS="-pedantic -Wextra -Wno-unknown-pragmas" \
+              -Dwith-optimize=ON \
+              -Dwith-warning=ON \
+              -Dwith-openmp=ON \
+              -Dwith-mpi=ON \
+              -Dwith-gsl=ON \
+              -Dwith-ltdl=ON \
+              -Dwith-boost=ON \
+              -Dwith-gpu=ON \
+              -Dwith-gpu-arch=80 \
+              -DCUDAToolkit_ROOT="$CUDA_ROOT" \
+              ..
+
+      - name: "Add GCC problem matcher"
+        run: |
+          echo "::add-matcher::gcc_problem_matcher.json"
+
+      - name: "Build NEST"
+        run: |
+          cd "$NEST_VPATH"
+          make -j 4 VERBOSE=1
+
+      - name: "Remove GCC problem matcher"
+        run: |
+          echo "::remove-matcher owner=gcc-problem-matcher::"
+
+      - name: "Install NEST"
+        run: |
+          cd "$NEST_VPATH"
+          make install
+
+      - name: "Check the GPU build without a GPU"
+        run: |
+          # The GPU C++ tests that need a device are skipped.
+          ${NEST_RESULT}/bin/run_all_gpu_cpptests
+          export PYTHONPATH="$(realpath ${NEST_RESULT}/lib/python3*/site-packages):${PYTHONPATH:-}"
+          python -c "import nest; assert nest.build_info['have_gpu']; print(nest.build_info['gpu_runtime_version'])"
 
   build_macos:
     if: ${{ !contains(github.event.head_commit.message, 'ci skip') }}

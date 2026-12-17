@@ -199,6 +199,19 @@ External libraries
 |                               | To pin a specific installation, set ``-DHDF5_ROOT=/path/to/hdf5``.                             |
 +-------------------------------+------------------------------------------------------------------------------------------------+
 
+GPU backend
+~~~~~~~~~~~
+
++-------------------------------+------------------------------------------------------------------------------------------------+
+| ``-Dwith-gpu=[OFF|ON]``       | Build the GPU backend [default=OFF]. Requires the CUDA toolkit 12.0 or newer and CMake 3.24 or |
+|                               | newer. Building needs no GPU; running the GPU backend needs an NVIDIA GPU and its driver.      |
+|                               | To pin a specific installation, set ``-DCUDAToolkit_ROOT=/path/to/cuda``.                      |
++-------------------------------+------------------------------------------------------------------------------------------------+
+| ``-Dwith-gpu-arch=<archs>``   | CUDA architectures to compile the GPU backend for [default=80]. A list such as ``80;90``, with |
+|                               | optional ``-real`` or ``-virtual`` suffixes, or ``native``, ``all`` or ``all-major``. Ignored  |
+|                               | when ``CMAKE_CUDA_ARCHITECTURES`` or the ``CUDAARCHS`` environment variable is given.          |
++-------------------------------+------------------------------------------------------------------------------------------------+
+
 NEST properties
 ~~~~~~~~~~~~~~~
 

@@ -20,7 +20,7 @@ repos:
     rev: v22.1.0
     hooks:
       - id: clang-format
-        types_or: [c++]
+        types_or: [c++, cuda]
 
   - repo: https://github.com/psf/black
     rev: 26.1.0
