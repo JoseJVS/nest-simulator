@@ -66,6 +66,9 @@ the marking with linker flags would claim a protection the runtime lacks.
 - **Quality checks.** clang-format, the copyright-header check, the
   forbidden-types check and the Python-in-kernel check cover `.cu` and `.cuh`
   files. cppcheck checks the host code in `.h` and `.cpp` files.
+- **Integer types.** As in the CPU kernel, indices, sizes, MPI ranks and
+  thread IDs are `size_t` (the same type as `std::size_t`). CUDA's own APIs keep
+  their types, for example `int` device IDs.
 - **Errors.** Every CUDA call whose failure is an error is checked with
   `check_cuda()` (`gpu/core/cuda_error.h`), which throws `CUDAError` naming the
   CUDA error, the operation and the call site (`std::source_location`, no

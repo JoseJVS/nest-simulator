@@ -56,7 +56,7 @@ cudaError_t
 launch_kernel( void ( *kernel )( Params... ),
   const dim3 grid,
   const dim3 block,
-  const std::size_t shared_bytes,
+  const size_t shared_bytes,
   const cudaStream_t stream,
   Args&&... args )
 {

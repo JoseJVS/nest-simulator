@@ -50,7 +50,7 @@ public:
    * @param bytes    Size of the allocation.
    * @param seconds  Time spent in the allocation call.
    */
-  void record_allocation( std::size_t bytes, double seconds );
+  void record_allocation( size_t bytes, double seconds );
 
   /**
    * Record the release of an allocation recorded before.
@@ -58,7 +58,7 @@ public:
    * @param bytes    Size of the allocation.
    * @param seconds  Time spent in the release call.
    */
-  void record_release( std::size_t bytes, double seconds );
+  void record_release( size_t bytes, double seconds );
 
   /**
    * Set the peak to the bytes currently in use, for example after network construction.
@@ -68,7 +68,7 @@ public:
   /**
    * Bytes currently allocated.
    */
-  std::size_t
+  size_t
   get_used_bytes() const
   {
     return used_bytes_;
@@ -77,7 +77,7 @@ public:
   /**
    * Largest number of bytes allocated at once since construction or reset_peak().
    */
-  std::size_t
+  size_t
   get_peak_bytes() const
   {
     return peak_bytes_;
@@ -86,7 +86,7 @@ public:
   /**
    * Number of live allocations.
    */
-  std::size_t
+  size_t
   get_num_allocations() const
   {
     return num_allocations_;
@@ -111,11 +111,11 @@ public:
   }
 
 private:
-  std::size_t used_bytes_ = 0;       //!< Bytes currently allocated.
-  std::size_t peak_bytes_ = 0;       //!< Peak of used_bytes_.
-  std::size_t num_allocations_ = 0;  //!< Live allocations.
-  double allocation_time_ = 0.0;     //!< Seconds spent in allocation calls.
-  double release_time_ = 0.0;        //!< Seconds spent in release calls.
+  size_t used_bytes_ = 0;         //!< Bytes currently allocated.
+  size_t peak_bytes_ = 0;         //!< Peak of used_bytes_.
+  size_t num_allocations_ = 0;    //!< Live allocations.
+  double allocation_time_ = 0.0;  //!< Seconds spent in allocation calls.
+  double release_time_ = 0.0;     //!< Seconds spent in release calls.
 };
 
 }  // namespace gpu

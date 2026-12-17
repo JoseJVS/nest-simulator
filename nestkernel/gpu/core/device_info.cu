@@ -23,7 +23,6 @@
 #include "gpu/core/device_info.h"
 
 // C++ includes:
-#include <cassert>
 #include <string>
 
 // CUDA includes:
@@ -78,16 +77,15 @@ device_count()
 
 
 int
-select_device( const int local_rank )
+select_device( const size_t local_rank )
 {
-  assert( local_rank >= 0 );
   int count = 0;
   check_cuda( cudaGetDeviceCount( &count ), "cudaGetDeviceCount" );
   if ( count == 0 )
   {
     check_cuda( cudaErrorNoDevice, "select_device" );
   }
-  const int device = local_rank % count;
+  const int device = static_cast< int >( local_rank % static_cast< size_t >( count ) );
   check_cuda( cudaSetDevice( device ), "cudaSetDevice( " + std::to_string( device ) + " )" );
   return device;
 }

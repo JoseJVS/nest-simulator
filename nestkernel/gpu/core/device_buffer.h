@@ -73,7 +73,7 @@ public:
    * @param size     Number of elements; 0 allocates nothing.
    * @throws CUDAError if the allocation fails.
    */
-  explicit DeviceBuffer( DeviceMemoryTracker& tracker, std::size_t size = 0 );
+  explicit DeviceBuffer( DeviceMemoryTracker& tracker, size_t size = 0 );
 
   DeviceBuffer( const DeviceBuffer& ) = delete;
   DeviceBuffer& operator=( const DeviceBuffer& ) = delete;
@@ -114,7 +114,7 @@ public:
   /**
    * Number of elements in use.
    */
-  std::size_t
+  size_t
   size() const noexcept
   {
     return size_;
@@ -123,7 +123,7 @@ public:
   /**
    * Number of elements allocated.
    */
-  std::size_t
+  size_t
   capacity() const noexcept
   {
     return capacity_;
@@ -151,7 +151,7 @@ public:
    *         buffer is then unchanged.
    * @throws CUDAError if the allocation fails; the buffer is then empty.
    */
-  void resize_discard( std::size_t size, std::size_t margin = 0 );
+  void resize_discard( size_t size, size_t margin = 0 );
 
   /**
    * Free the memory; the buffer becomes empty and stays attached to its tracker.
@@ -170,28 +170,28 @@ public:
    *
    * @throws CUDAError if the copy fails.
    */
-  void copy_from_host( const T* source, std::size_t n, std::size_t offset = 0 );
+  void copy_from_host( const T* source, size_t n, size_t offset = 0 );
 
   /**
    * Copy the elements [offset, offset + n) to host memory.
    *
    * @throws CUDAError if the copy fails.
    */
-  void copy_to_host( T* destination, std::size_t n, std::size_t offset = 0 ) const;
+  void copy_to_host( T* destination, size_t n, size_t offset = 0 ) const;
 
 private:
   //! Allocate capacity elements into an empty buffer.
-  void allocate_( std::size_t capacity );
+  void allocate_( size_t capacity );
 
   DeviceMemoryTracker* tracker_ = nullptr;  //!< Accounts for the allocation; not owned.
   T* data_ = nullptr;                       //!< Device memory, owned.
-  std::size_t size_ = 0;                    //!< Elements in use.
-  std::size_t capacity_ = 0;                //!< Elements allocated.
+  size_t size_ = 0;                         //!< Elements in use.
+  size_t capacity_ = 0;                     //!< Elements allocated.
 };
 
 
 template < typename T >
-DeviceBuffer< T >::DeviceBuffer( DeviceMemoryTracker& tracker, const std::size_t size )
+DeviceBuffer< T >::DeviceBuffer( DeviceMemoryTracker& tracker, const size_t size )
   : tracker_( &tracker )
 {
   resize_discard( size );
@@ -232,12 +232,12 @@ DeviceBuffer< T >::~DeviceBuffer()
 
 template < typename T >
 void
-DeviceBuffer< T >::resize_discard( const std::size_t size, const std::size_t margin )
+DeviceBuffer< T >::resize_discard( const size_t size, const size_t margin )
 {
   if ( size > capacity_ )
   {
     // The byte count must not wrap around, or cudaMalloc would allocate less than capacity_.
-    constexpr std::size_t max_elements = std::numeric_limits< std::size_t >::max() / sizeof( T );
+    constexpr size_t max_elements = std::numeric_limits< size_t >::max() / sizeof( T );
     if ( size > max_elements or margin > max_elements - size )
     {
       throw std::length_error( "DeviceBuffer: " + std::to_string( size ) + " + " + std::to_string( margin )
@@ -283,7 +283,7 @@ DeviceBuffer< T >::fill_zero()
 
 template < typename T >
 void
-DeviceBuffer< T >::copy_from_host( const T* const source, const std::size_t n, const std::size_t offset )
+DeviceBuffer< T >::copy_from_host( const T* const source, const size_t n, const size_t offset )
 {
   assert( offset + n <= size_ );
   if ( n > 0 )
@@ -296,7 +296,7 @@ DeviceBuffer< T >::copy_from_host( const T* const source, const std::size_t n, c
 
 template < typename T >
 void
-DeviceBuffer< T >::copy_to_host( T* const destination, const std::size_t n, const std::size_t offset ) const
+DeviceBuffer< T >::copy_to_host( T* const destination, const size_t n, const size_t offset ) const
 {
   assert( offset + n <= size_ );
   if ( n > 0 )
@@ -309,7 +309,7 @@ DeviceBuffer< T >::copy_to_host( T* const destination, const std::size_t n, cons
 
 template < typename T >
 void
-DeviceBuffer< T >::allocate_( const std::size_t capacity )
+DeviceBuffer< T >::allocate_( const size_t capacity )
 {
   assert( data_ == nullptr );
   if ( capacity == 0 )
@@ -317,7 +317,7 @@ DeviceBuffer< T >::allocate_( const std::size_t capacity )
     return;
   }
   assert( tracker_ != nullptr );
-  const std::size_t bytes = capacity * sizeof( T );
+  const size_t bytes = capacity * sizeof( T );
   const auto start = std::chrono::steady_clock::now();
   void* memory = nullptr;
   check_cuda( cudaMalloc( &memory, bytes ), "cudaMalloc of " + std::to_string( bytes ) + " bytes" );

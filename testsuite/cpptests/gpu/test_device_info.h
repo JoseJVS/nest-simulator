@@ -58,11 +58,11 @@ BOOST_AUTO_TEST_CASE( test_smoke_kernel, *boost::unit_test::precondition( nest::
 //! Each local rank selects device local_rank % device_count, and that device becomes current.
 BOOST_AUTO_TEST_CASE( test_select_device, *boost::unit_test::precondition( nest::gpu_test::gpu_available ) )
 {
-  const int count = nest::gpu::device_count();
-  for ( int local_rank = 0; local_rank < 2 * count + 1; ++local_rank )
+  const size_t count = static_cast< size_t >( nest::gpu::device_count() );
+  for ( size_t local_rank = 0; local_rank < 2 * count + 1; ++local_rank )
   {
     const int device = nest::gpu::select_device( local_rank );
-    BOOST_REQUIRE_EQUAL( device, local_rank % count );
+    BOOST_REQUIRE_EQUAL( device, static_cast< int >( local_rank % count ) );
     int current = -1;
     BOOST_REQUIRE_EQUAL( cudaGetDevice( &current ), cudaSuccess );
     BOOST_REQUIRE_EQUAL( current, device );

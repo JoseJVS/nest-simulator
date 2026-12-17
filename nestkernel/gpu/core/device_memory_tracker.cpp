@@ -32,7 +32,7 @@ namespace gpu
 {
 
 void
-DeviceMemoryTracker::record_allocation( const std::size_t bytes, const double seconds )
+DeviceMemoryTracker::record_allocation( const size_t bytes, const double seconds )
 {
   used_bytes_ += bytes;
   peak_bytes_ = std::max( peak_bytes_, used_bytes_ );
@@ -42,7 +42,7 @@ DeviceMemoryTracker::record_allocation( const std::size_t bytes, const double se
 
 
 void
-DeviceMemoryTracker::record_release( const std::size_t bytes, const double seconds )
+DeviceMemoryTracker::record_release( const size_t bytes, const double seconds )
 {
   assert( bytes <= used_bytes_ and num_allocations_ > 0 );
   used_bytes_ -= bytes;

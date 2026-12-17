@@ -23,6 +23,9 @@
 #ifndef DEVICE_INFO_H
 #define DEVICE_INFO_H
 
+// C++ includes:
+#include <cstddef>
+
 namespace nest
 {
 namespace gpu
@@ -53,11 +56,11 @@ int device_count();
  * gets its own GPU as long as a node runs at most as many processes as it has GPUs; with
  * more processes, GPUs are shared.
  *
- * @param local_rank  Rank of this process on its node (>= 0).
- * @returns           The ID of the selected device.
+ * @param local_rank  Rank of this process on its node.
+ * @returns           The ID of the selected device (CUDA device IDs are int).
  * @throws CUDAError if no device is available or the device cannot be selected.
  */
-int select_device( int local_rank );
+int select_device( size_t local_rank );
 
 /**
  * Run a minimal kernel on the current device and check its result.

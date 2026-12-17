@@ -74,7 +74,7 @@ BOOST_AUTO_TEST_CASE( test_size_overflow )
 {
   nest::gpu::DeviceMemoryTracker tracker;
   nest::gpu::DeviceBuffer< double > buffer( tracker );
-  const std::size_t max = std::numeric_limits< std::size_t >::max();
+  const size_t max = std::numeric_limits< size_t >::max();
   BOOST_REQUIRE_THROW( buffer.resize_discard( max / 2 ), std::length_error );
   BOOST_REQUIRE_THROW( buffer.resize_discard( 1, max ), std::length_error );
   BOOST_REQUIRE( buffer.empty() );
@@ -153,7 +153,7 @@ BOOST_AUTO_TEST_CASE( test_allocation_failure, *boost::unit_test::precondition( 
   nest::gpu::DeviceMemoryTracker tracker;
   nest::gpu::DeviceBuffer< char > buffer( tracker, 16 );
   // More bytes than any device has.
-  BOOST_REQUIRE_THROW( buffer.resize_discard( std::size_t( 1 ) << 50 ), nest::gpu::CUDAError );
+  BOOST_REQUIRE_THROW( buffer.resize_discard( size_t( 1 ) << 50 ), nest::gpu::CUDAError );
   BOOST_REQUIRE( buffer.empty() );
   BOOST_REQUIRE_EQUAL( tracker.get_used_bytes(), 0 );
   // The device is still usable.
