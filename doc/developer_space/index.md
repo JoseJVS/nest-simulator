@@ -24,6 +24,9 @@ If you have ideas on improving these docs or if you find errors, please create a
 - \subpage devdoc_workflow "Developer Documentation Workflow" — How to write
   Doxygen comments, build docs locally, and review the CI artifact on pull requests.
 
+- \subpage devdoc_gpu_backend_history "GPU backend: NEST GPU history" — How the
+  development history of NEST GPU is recorded in NEST, and how to browse it.
+
 ### C++ code documentation
 
 - \ref nest "nest namespace"
