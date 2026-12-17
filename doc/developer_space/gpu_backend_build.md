@@ -37,6 +37,18 @@ as C++, the library resolves its device symbols itself
 module needs no `libcudart` at run time; only the driver is needed, and only
 when a GPU is used.
 
+**Intel CET.** With compilers that enable `-fcf-protection` by default (for
+example Ubuntu's GCC), NEST's objects carry the GNU property that marks them as
+compatible with Intel CET (indirect branch tracking and shadow stacks), and
+the linker marks a module only if all its inputs carry it. The object in
+`libcudart_static.a` does not, so a GPU build's Python module is not marked as
+CET-compatible, and its PLT stubs use the classic layout; builds without the
+GPU backend are unchanged. Compiled CPU code is identical either way. The
+effect: a GPU-enabled NEST cannot run in a process that enforces CET shadow
+stacks, which is opt-in on Linux. Linking the shared runtime would not avoid
+this (loading `libcudart.so` affects the process in the same way), and forcing
+the marking with linker flags would claim a protection the runtime lacks.
+
 ## Rules for GPU code
 
 - **CUDA stays inside `nestkernel/gpu/`.** Headers in `nestkernel/gpu/` use

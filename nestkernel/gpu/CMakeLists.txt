@@ -41,6 +41,8 @@ set_target_properties( nestgpucore PROPERTIES
 )
 
 # The static CUDA runtime: the Python module then needs no libcudart at run time.
+# libcudart_static is built without Intel CET notes, so GPU builds of the module lose the
+# IBT/SHSTK property (see doc/developer_space/gpu_backend_build.md).
 target_link_libraries( nestgpucore PUBLIC CUDA::cudart_static )
 
 # Headers are included as "gpu/<subdirectory>/<file>".
